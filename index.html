@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STREAMVOX Background Rain Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+
+    <script>
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        // Rain drops array
+        const rainDrops = [];
+        const dropCount = 500;
+
+        // Create rain drops
+        for (let i = 0; i < dropCount; i++) {
+            rainDrops.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                length: 10 + Math.random() * 25,
+                speed: 6 + Math.random() * 10,
+                opacity: 0.3 + Math.random() * 0.5,
+                thickness: 0.5 + Math.random() * 1.5
+            });
+        }
+
+        // Falling camera icons
+        const cameras = [];
+        const cameraCount = 12;
+
+        for (let i = 0; i < cameraCount; i++) {
+            cameras.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: 20 + Math.random() * 25,
+                speed: 1.5 + Math.random() * 3,
+                rotation: Math.random() * 360,
+                rotationSpeed: (Math.random() - 0.5) * 2,
+                opacity: 0.04 + Math.random() * 0.04,
+                swing: Math.random() * 2 - 1,
+                swingSpeed: 0.02 + Math.random() * 0.03
+            });
+        }
+
+        function drawCamera(ctx, x, y, size, rotation, opacity) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation * Math.PI / 180);
+            ctx.globalAlpha = opacity;
+            ctx.strokeStyle = "#ff4d4d";
+            ctx.lineWidth = 1.5;
+
+            const s = size / 24;
+
+            // Camera body
+            ctx.beginPath();
+            ctx.roundRect(-8 * s, -6 * s, 16 * s, 12 * s, 3 * s);
+            ctx.stroke();
+
+            // Lens
+            ctx.beginPath();
+            ctx.arc(0, 0, 4 * s, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 2 * s, 0, Math.PI * 2);
+            ctx.fillStyle = "#ff4d4d";
+            ctx.globalAlpha = opacity * 0.5;
+            ctx.fill();
+
+            // Flash
+            ctx.globalAlpha = opacity;
+            ctx.beginPath();
+            ctx.rect(-5 * s, -8 * s, 10 * s, 2 * s);
+            ctx.fillStyle = "#ff4d4d";
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function draw() {
+            // Clear with fade effect
+            ctx.fillStyle = "rgba(10, 10, 10, 0.3)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw rain drops
+            rainDrops.forEach(drop => {
+                ctx.beginPath();
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x, drop.y + drop.length);
+                ctx.strokeStyle = `rgba(180, 220, 255, ${drop.opacity})`;
+                ctx.lineWidth = drop.thickness;
+                ctx.stroke();
+
+                // Update position
+                drop.y += drop.speed;
+
+                // Reset when off screen
+                if (drop.y > canvas.height + 20) {
+                    drop.y = -30;
+                    drop.x = Math.random() * canvas.width;
+                }
+            });
+
+            // Draw falling cameras
+            cameras.forEach(cam => {
+                drawCamera(ctx, cam.x, cam.y, cam.size, cam.rotation, cam.opacity);
+
+                // Update camera position
+                cam.y += cam.speed;
+                cam.rotation += cam.rotationSpeed;
+                cam.x += Math.sin(cam.swing) * 0.5;
+                cam.swing += cam.swingSpeed;
+
+                // Reset when off screen
+                if (cam.y > canvas.height + 50) {
+                    cam.y = -50;
+                    cam.x = Math.random() * canvas.width;
+                    cam.rotation = Math.random() * 360;
+                }
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        // Start animation
+        draw();
+
+        // Log success
+        console.log('✅ STREAMVOX Rain Animation Active');
+        console.log('   Rain drops: ' + dropCount);
+        console.log('   Cameras: ' + cameraCount);
+    </script>
+</body>
+</html>
